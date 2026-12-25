@@ -1,5 +1,6 @@
 /* Figtree is the typeface of the WordPress site; it has no Thai, so Thai text uses Anuphan.
-   `optional` means text never jumps when a font arrives late; Base.astro preloads them so they are normally there in time. */
+   astro.config.mjs puts the Latin Figtree inside the page, so it is there from the first paint. For the others,
+   `optional` means text never jumps when a font arrives late; Base.astro preloads the Thai one on pages that need it. */
 
 @font-face {
   font-family: 'Anuphan Variable';

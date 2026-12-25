@@ -16,6 +16,8 @@ export default defineConfig({
   outDir: fixture ? './dist-fixture' : './dist',
   // The CSS is small, so sending it inside the page saves phones a round trip before the first paint.
   build: { inlineStylesheets: 'always' },
+  // The main typeface travels inside that CSS too, so a first visit never shows a stand-in font.
+  vite: { build: { assetsInlineLimit: (file) => (/figtree-latin-wght-normal/.test(file) ? true : undefined) } },
   integrations: [sitemap()],
   markdown: {
     processor: unified({ rehypePlugins: [[rehypePost, { base }]] }),

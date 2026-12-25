@@ -1,5 +1,4 @@
 ---
-import latinFont from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
 import thaiFont from '@fontsource-variable/anuphan/files/anuphan-thai-wght-normal.woff2?url';
 import '../styles/fonts.css';
 import '../styles/global.css';
@@ -28,7 +27,6 @@ const current = (path: string) => {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href={latinFont} />
     {thai && <link rel="preload" as="font" type="font/woff2" crossorigin href={thaiFont} />}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

@@ -128,6 +128,10 @@ test('Markdown an author would normally write still builds a correct page', () =
   assert.ok(dom.querySelector('article > img[srcset]'), 'cover is resized');
 });
 
+test('every page carries the Figtree typeface, so a first visit shows it at once', () => {
+  for (const p of [...real.pages, ...fix.pages]) assert.match(p.html, /Figtree Variable[^}]*url\("?data:font\/woff2;base64,/, p.url);
+});
+
 test('15 a draft leaves no trace in the build', () => {
   for (const f of fix.files.filter((f) => /\.(html|xml|js|json)$/.test(f))) assert.doesNotMatch(readFileSync(f, 'utf8'), /HIDDEN-DRAFT|(blog|research)\/hidden/, f);
 });
