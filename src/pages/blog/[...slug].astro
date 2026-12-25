@@ -20,7 +20,7 @@ const Content = post && (await render(post)).Content;
 ---
 {!post && <BlogIndex />}
 {post && Content && (
-  <Base title={post.data.title} description={post.data.description} type="article">
+  <Base title={post.data.title} description={post.data.description} type="article" thai={post.data.lang === 'th'}>
     <article class="page" lang={post.data.lang}>
       <p class="meta" lang="en"><a href={link(`blog/category/${post.data.category}/`)}>{CATEGORIES[post.data.category]}</a> <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time></p>
       <h1>{post.data.title}</h1>

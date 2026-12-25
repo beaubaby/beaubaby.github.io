@@ -32,7 +32,7 @@ const Content = book && (await render(book)).Content;
   </Base>
 )}
 {book && Content && (
-  <Base title={book.data.title} description={book.data.description} type="article">
+  <Base title={book.data.title} description={book.data.description} type="article" thai={book.data.lang === 'th'}>
     <article class="page" lang={book.data.lang}>
       <h1>{book.data.title}</h1>
       <p class="meta">{book.data.author}</p>

@@ -1,11 +1,13 @@
 ---
-import '@fontsource-variable/anuphan';
+import latinFont from '@fontsource-variable/anuphan/files/anuphan-latin-wght-normal.woff2?url';
+import thaiFont from '@fontsource-variable/anuphan/files/anuphan-thai-wght-normal.woff2?url';
+import '../styles/fonts.css';
 import '../styles/global.css';
 import { SITE, SOCIALS } from '../config';
 import { getBooks, getPosts, link } from '../lib/content';
 import Donate from '../components/Donate.astro';
 
-const { title, description = SITE.description, type = 'website', noindex = false } = Astro.props;
+const { title, description = SITE.description, type = 'website', noindex = false, thai = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.owner}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
@@ -22,6 +24,8 @@ const current = (path: string) => (Astro.url.pathname.startsWith(link(path)) ? '
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={latinFont} />
+    {thai && <link rel="preload" as="font" type="font/woff2" crossorigin href={thaiFont} />}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}

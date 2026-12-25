@@ -9,7 +9,7 @@ const posts = category ? all.filter((p) => p.data.category === category) : all;
 const cats = await getUsedCategories();
 const title = category ? `Blog: ${CATEGORIES[category]}` : 'Blog';
 ---
-<Base title={title} description={category ? `Posts about ${CATEGORIES[category].toLowerCase()}.` : 'Life lessons from tech, travel, food and research.'}>
+<Base title={title} description={category ? `Posts about ${CATEGORIES[category].toLowerCase()}.` : 'Life lessons from tech, travel, food and research.'} thai={posts.some((p) => p.data.lang === 'th')}>
   <div class="page">
     <h1>{title}</h1>
     <nav class="cats" aria-label="Categories">

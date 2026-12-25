@@ -7,7 +7,7 @@ import { CV, SITE } from '../config';
 import { getPosts, link } from '../lib/content';
 const posts = (await getPosts()).slice(0, 3);
 ---
-<Base>
+<Base thai={posts.some((p) => p.data.lang === 'th')}>
   <section class="hero">
     <div>
       <h1>{SITE.owner}</h1>
