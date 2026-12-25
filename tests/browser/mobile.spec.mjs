@@ -23,6 +23,18 @@ test('2 View CV answers with status 200', async ({ page, request }) => {
   expect((await request.get(FIX + href)).status()).toBe(200);
 });
 
+test('a first visit shows Figtree', async ({ page }) => {
+  await page.goto(`${REAL}${BASE}/research/`);
+  await page.evaluate(() => document.fonts.ready);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument');
+  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'h1' });
+  const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+  expect(fonts.map((f) => f.familyName).join()).toContain('Figtree');
+});
+
 for (const [origin, site] of [[REAL, real], [FIX, fix]]) {
   for (const { url } of site.pages) {
     test(`12 no sideways scroll on ${origin}${url}`, async ({ page }) => {
