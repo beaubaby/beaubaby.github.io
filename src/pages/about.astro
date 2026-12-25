@@ -1,25 +1,33 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { AWARDS, CV, SITE, SUCCESS_STORIES } from '../config';
+import profile from '../assets/profile.jpg';
+import { AWARDS, CV, SITE, SOCIALS, SUCCESS_STORIES } from '../config';
 import { getEvents, link } from '../lib/content';
 const events = await getEvents();
+const background = SOCIALS.filter((s) => ['LinkedIn', 'GitHub', 'Facebook'].includes(s.name));
 ---
 <Base title="About" description={`Who ${SITE.owner} is, their work experience and projects.`}>
   <article class="page">
     <h1>About me</h1>
+    <figure class="portrait">
+      <Image src={profile} alt={`Portrait of ${SITE.owner}`} widths={[320, 610]} sizes="320px" loading="eager" fetchpriority="high" />
+      <figcaption>Photograph taken by Bebell</figcaption>
+    </figure>
     <h2>Who am I?</h2>
     <p>I’m <strong>{SITE.owner}</strong>, a curious, adaptive learner who has spent years growing through technology, travel, food, and books. This page is a collection of everything that shapes me: my work, my passions, and the experiences that continue to teach me every day.</p>
     <p>I’ve always believed that life is a continuous learning journey. Whether I’m researching a new tech topic, exploring a new place, trying an interesting dish, or diving into a book, I enjoy understanding the world from different angles and sharing what I discover with others.</p>
     <h2>Work experience</h2>
     <p>Professionally, I have experience working in the technology field, contributing to projects that involve digital solutions, research, and systems understanding. My experience blends problem-solving, communication, teamwork, and a strong desire to keep improving my skills.</p>
+    {CV && <p>You can explore my complete background, including my work history, responsibilities, and achievements, in my CV.</p>}
     {CV && <p><a class="btn" href={link(CV)}>View CV</a></p>}
     <h2>Projects and portfolio</h2>
     <p>I enjoy working on projects that involve learning, creativity, and real-world impact. Some of my personal and professional projects include:</p>
     <ul>
       <li>Work related projects</li>
       <li>Technology learning and research projects</li>
-      <li>Sharing insights through blog posts</li>
-      <li>Creative notes on books, travel, and food</li>
+      <li>Sharing insights through <a href={link('blog/')}>blog posts</a></li>
+      <li>Creative notes on <a href={link('blog/category/books/')}>books</a>, <a href={link('blog/category/travel/')}>travel</a>, and <a href={link('blog/category/food/')}>food</a></li>
       <li>Continuous learning projects that help me grow my technical and personal skills</li>
     </ul>
     {SUCCESS_STORIES && <p><a href={link(SUCCESS_STORIES)}>Success Stories and Experiences (PDF)</a></p>}
@@ -28,6 +36,8 @@ const events = await getEvents();
     {events.length > 0 && <h2>Volunteering</h2>}
     {events.length > 0 && <p><a href={link('volunteers/')}>Volunteers and events</a></p>}
     <h2>Let’s connect</h2>
+    <p>If you want to learn more about my journey, you can visit my background here:</p>
+    <ul class="row">{background.map((s) => <li><a href={s.url} rel="me">{s.name}</a></li>)}</ul>
     <p><a class="btn plain" href={link('contact/')}>Contact</a></p>
   </article>
 </Base>

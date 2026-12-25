@@ -19,6 +19,6 @@ export default defineConfig({
   integrations: [sitemap()],
   markdown: {
     processor: unified({ rehypePlugins: [[rehypePost, { base }]] }),
-    shikiConfig: { theme: 'github-dark-high-contrast' },
+    shikiConfig: { theme: 'github-light-high-contrast' },
   },
 });

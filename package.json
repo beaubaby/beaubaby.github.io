@@ -19,6 +19,7 @@
     "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/anuphan": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
     "astro": "^7.5.3"
   },
   "devDependencies": {

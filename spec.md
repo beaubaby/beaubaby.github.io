@@ -1,6 +1,6 @@
 # PS Stories: spec
 
-สถานะ: ร่าง 25 ธ.ค. 2026
+สถานะ: ใช้งานแล้ว แก้ล่าสุด 25 ธ.ค. 2026 (หน้าตาแบบ WordPress เดิม, Books อยู่ใต้ Blog, Research แยกหน้า)
 ที่มา: phisinee.wordpress.com (10 หน้า) และแผนผัง PS Stories Architecture
 
 จุดที่ขึ้นต้นด้วย `TODO` คือข้อมูลที่เจ้าของเว็บต้องเติม จุดที่เขียนว่า "ข้อเสนอ" คือสิ่งที่เลือกไว้ให้และเปลี่ยนได้
@@ -19,8 +19,8 @@
 
 **ทำในเวอร์ชันแรก**
 
-- หน้า Home, About, Blog, หน้าอ่านโพสต์, Contact และ 404
-- บล็อก 5 หมวด: Life, Travel, Food, Tech, Research
+- หน้า Home, About, Blog, Research, หน้าอ่านโพสต์, Contact และ 404
+- บล็อก 5 หมวด: Tech, Travel, Food, Books, Life
 - Donate ผ่านหน้าของผู้ให้บริการภายนอก
 - นำบทความ Medium เดิม 1 บทความมาลงฉบับเต็ม
 - Deploy อัตโนมัติจาก GitHub
@@ -38,19 +38,25 @@
 flowchart TD
   H[Home /] --> A[About /about/]
   H --> B[Blog /blog/]
-  H --> K[Books /books/]
+  H --> R[Research /research/]
   H --> C[Contact /contact/]
   A --> V[Volunteers & Events /volunteers/]
   B --> CAT[หมวด /blog/category/ชื่อหมวด/]
   CAT --> P[โพสต์ /blog/ชื่อโพสต์/]
-  K --> KP[บันทึกหนังสือ /books/ชื่อหนังสือ/]
+  R --> RP[บันทึกงานวิจัย /research/ชื่อเรื่อง/]
   H -. Donate .-> D[หน้าของผู้ให้บริการ donate]
   P -. Donate .-> D
+  RP -. Donate .-> D
 ```
 
-**เมนูหลัก:** About, Blog, Books, Contact และปุ่ม Donate
+**เมนูหลัก:** About, Blog (Tech, Travel, Food, Books อยู่ข้างใต้), Research, Contact และปุ่ม Donate บนมือถือหมวดของ Blog อยู่ในหน้า Blog และหน้า Home
 
-**กฎหน้าว่าง:** หมวด, Books และ Volunteers จะไม่ขึ้นในเมนูและไม่สร้างหน้า จนกว่าจะมีเนื้อหาที่ `draft: false` อย่างน้อย 1 รายการ
+**กฎหน้าว่าง**
+
+- Tech, Travel, Food, Books และ Research แสดงเสมอ ถ้ายังไม่มีเนื้อหา หน้านั้นต้องบอกว่ายังไม่มีอะไร ไม่ปล่อยว่าง
+- Life และ Volunteers ยังไม่ขึ้นและไม่สร้างหน้า จนกว่าจะมีเนื้อหาที่ `draft: false` อย่างน้อย 1 รายการ
+
+**หน้าตา:** ตาม phisinee.wordpress.com คือพื้นขาว ตัวหนังสือสีเทาเข้ม ฟอนต์ Figtree แบบบาง 16px (ภาษาไทยใช้ Anuphan) เมนูอยู่ด้านซ้ายบนจอกว้าง และใช้เส้นสีเทาบางแทนพื้นสี
 
 ## 4. รายละเอียดแต่ละหน้า
 
@@ -58,20 +64,26 @@ flowchart TD
 
 1. ชื่อ และ 1 ประโยคว่าทำอะไร
 2. ปุ่ม 2 ปุ่ม: `View CV` และ `Contact` ต้องเห็นบนมือถือโดยไม่ต้องเลื่อน
-3. โพสต์ล่าสุดไม่เกิน 3 โพสต์
-4. ปุ่ม Donate
+3. รูปโปรไฟล์ และโพสต์ล่าสุดไม่เกิน 3 โพสต์
+4. รายการหมวดและ Research พร้อมลิงก์
+5. ปุ่ม Donate
 
 ### About
 
-- Who am I, Work Experience, Projects & Portfolio
+- รูปโปรไฟล์, Who am I, Work Experience, Projects & Portfolio และ Let’s connect ข้อความมาจากหน้า About เดิม
 - ลิงก์ CV (PDF) และ Success Stories and Experiences (PDF)
 - Awards & Certificates แสดงเมื่อมีข้อมูลเท่านั้น
 
 ### Blog และหน้าอ่านโพสต์
 
 - หน้า Blog เรียงจากใหม่ไปเก่า และเลือกดูตามหมวดได้
-- หน้าโพสต์มีชื่อ วันที่ หมวด เนื้อหา และปุ่ม Donate ท้ายบทความ
+- หน้าโพสต์มีชื่อ วันที่ หมวด เนื้อหา และปุ่ม Donate ท้ายบทความ หมวด Books แสดงชื่อผู้เขียนหนังสือด้วย
 - ถ้ามี `originalUrl` ให้แสดงข้อความ "Originally published on Medium" พร้อมลิงก์
+
+### Research
+
+- แยกจาก Blog เรียงจากใหม่ไปเก่า และไม่ขึ้นในโพสต์ล่าสุดของ Home
+- หน้าอ่านใช้รูปแบบเดียวกับโพสต์
 
 ### Contact
 
@@ -120,7 +132,7 @@ flowchart LR
 │   ├── config.ts            ชื่อเว็บ อีเมล โซเชียล ลิงก์ donate
 │   ├── content.config.ts    ตรวจ frontmatter ตอน build
 │   ├── content/blog/        โพสต์ .md
-│   ├── content/books/       บันทึกหนังสือ .md
+│   ├── content/research/    บันทึกงานวิจัย .md
 │   ├── content/events/      กิจกรรม .md
 │   ├── layouts/
 │   ├── components/
@@ -136,7 +148,8 @@ flowchart LR
 | `title` | string | ใช่ | |
 | `description` | string | ใช่ | ไม่เกิน 160 ตัวอักษร |
 | `date` | date | ใช่ | |
-| `category` | `life`, `travel`, `food`, `tech`, `research` | ใช่ | |
+| `category` | `tech`, `travel`, `food`, `books`, `life` | ใช่ | Research ไม่ใช้ฟิลด์นี้ |
+| `author` | string | เฉพาะ `books` | ชื่อผู้เขียนหนังสือ หมวดอื่นใส่ไม่ได้ |
 | `lang` | `th`, `en` | ใช่ | ใช้กับ `lang` ของบทความ |
 | `draft` | boolean | ใช่ | `true` จะไม่ขึ้นเว็บ |
 | `cover` และ `coverAlt` | string | ไม่ | ถ้ามี `cover` ต้องมี `coverAlt` |
@@ -168,7 +181,8 @@ flowchart LR
 | CV และ Success Stories (PDF) | ย้ายหลังเจ้าของตรวจข้อมูลส่วนตัวและข้อมูลบริษัทในไฟล์แล้ว |
 | โพสต์ Temp | ไม่ย้าย |
 | Tech 3 รายการที่ลิงก์ซ้ำกัน | เหลือ 1 บทความ ลงฉบับเต็มพร้อมรูป 2 รูปและ code 4 ชุด |
-| Food, Research, Books, Volunteers | ไม่ย้าย เพราะยังว่าง |
+| Food, Research, Books | มีหน้าในเว็บใหม่ แต่ยังไม่มีเนื้อหาให้ย้าย |
+| Volunteers | ไม่ย้าย เพราะยังว่าง |
 
 หลังบทความขึ้นเว็บใหม่แล้ว ให้ตั้ง canonical link ในบทความเดิมบน Medium ให้ชี้มาที่เว็บใหม่ เพื่อบอก search engine ว่าต้นฉบับอยู่ที่ไหน
 
@@ -186,7 +200,7 @@ flowchart LR
 | 6 | ไม่มีช่องกรอกข้อมูลบัตรในทุกหน้า | Playwright |
 | 7 | ลิงก์ภายในทุกลิงก์ไม่เจอ 404 | link checker ใน CI |
 | 8 | ลิงก์ภายนอกทุกลิงก์เปิดได้ โดยกดโซเชียลเองเพราะเว็บเหล่านี้อาจบล็อกตัวตรวจอัตโนมัติ | link checker และกดเอง |
-| 9 | ทุกรายการในเมนูมีเนื้อหาอย่างน้อย 1 รายการ | Playwright |
+| 9 | เมนูมี Tech, Travel, Food, Books ใต้ Blog และ Research แยกต่างหาก ทุกหน้ามีเนื้อหา หรือบอกชัดว่ายังไม่มี | เทสต์หลัง build |
 | 10 | ไม่มีคำว่า `TODO`, `Temp`, `lorem` หรือ "Discover a world of possibilities" ใน `dist/` | grep ใน CI |
 | 11 | บทความจาก Medium อ่านจบในเว็บ มีรูป 2 รูป code 4 ชุด และลิงก์ต้นฉบับ | Playwright |
 | 12 | ทุกหน้าไม่เลื่อนไปด้านข้างบนมือถือ | Playwright |

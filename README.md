@@ -40,9 +40,9 @@ draft: true
 
 รูปปก (ไม่บังคับ): วางรูปไว้ข้างไฟล์โพสต์ แล้วเพิ่ม `cover: ./ชื่อรูป.jpg` กับ `coverAlt: คำอธิบายรูป`
 
-หมวดที่ใช้ได้: `life`, `travel`, `food`, `tech`, `research` เปลี่ยนเป็น `draft: false` เมื่อพร้อมแสดง
+หมวดที่ใช้ได้: `tech`, `travel`, `food`, `books`, `life` ถ้าเป็น `books` ต้องเพิ่ม `author: ชื่อผู้เขียนหนังสือ` ด้วย เปลี่ยนเป็น `draft: false` เมื่อพร้อมแสดง
 
-หนังสืออยู่ใน `src/content/books/` และต้องมี `author` ส่วนกิจกรรมอยู่ใน `src/content/events/` ทั้งสองแบบไม่ใช้ `category`
+งานวิจัยอยู่ใน `src/content/research/` และขึ้นที่หน้า Research ส่วนกิจกรรมอยู่ใน `src/content/events/` ทั้งสองแบบไม่ใช้ `category`
 
 ถ้า repo เป็น public คนอื่นอ่านไฟล์ที่เป็น `draft: true` บน GitHub ได้
 

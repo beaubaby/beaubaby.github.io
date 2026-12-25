@@ -1,38 +1,14 @@
 ---
-import { Image } from 'astro:assets';
-import { render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
+import Article from '../../components/Article.astro';
 import BlogIndex from '../../components/BlogIndex.astro';
-import Donate from '../../components/Donate.astro';
-import { CATEGORIES, SITE } from '../../config';
-import { formatDate, getPosts, link } from '../../lib/content';
+import { getPosts } from '../../lib/content';
 
 export async function getStaticPaths() {
-  const posts = await getPosts();
-  if (!posts.length) return [];
   return [
     { params: { slug: undefined }, props: { post: undefined } },
-    ...posts.map((post) => ({ params: { slug: post.id }, props: { post } })),
+    ...(await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } })),
   ];
 }
 const { post } = Astro.props;
-const Content = post && (await render(post)).Content;
 ---
-{!post && <BlogIndex />}
-{post && Content && (
-  <Base title={post.data.title} description={post.data.description} type="article" thai={post.data.lang === 'th'}>
-    <article class="page" lang={post.data.lang}>
-      <p class="meta" lang="en"><a href={link(`blog/category/${post.data.category}/`)}>{CATEGORIES[post.data.category]}</a> <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time></p>
-      <h1>{post.data.title}</h1>
-      {post.data.cover && <Image src={post.data.cover} alt={post.data.coverAlt ?? ''} widths={[390, 760]} sizes="(min-width: 800px) 632px, 90vw" />}
-      <div class="prose"><Content /></div>
-      {post.data.originalUrl && <p lang="en">Originally published on <a href={post.data.originalUrl} data-original>Medium</a></p>}
-      {SITE.donateUrl && (
-        <aside class="support" lang="en">
-          <p>If this was useful, you can support my writing.</p>
-          <Donate />
-        </aside>
-      )}
-    </article>
-  </Base>
-)}
+{post ? <Article entry={post} /> : <BlogIndex />}

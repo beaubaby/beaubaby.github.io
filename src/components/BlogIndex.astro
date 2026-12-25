@@ -1,21 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
-import PostList from './PostList.astro';
+import EntryList from './EntryList.astro';
 import { CATEGORIES } from '../config';
-import { getPosts, getUsedCategories, link } from '../lib/content';
+import { getCategories, getPosts, link } from '../lib/content';
 const { category } = Astro.props;
 const all = await getPosts();
 const posts = category ? all.filter((p) => p.data.category === category) : all;
-const cats = await getUsedCategories();
-const title = category ? `Blog: ${CATEGORIES[category]}` : 'Blog';
+const cats = await getCategories();
+const section = category ? CATEGORIES[category] : { label: 'Blog', noun: 'post', about: 'Life lessons from tech, travel, food and books.' };
 ---
-<Base title={title} description={category ? `Posts about ${CATEGORIES[category].toLowerCase()}.` : 'Life lessons from tech, travel, food and research.'} thai={posts.some((p) => p.data.lang === 'th')}>
+<Base title={section.label} description={section.about} thai={posts.some((p) => p.data.lang === 'th')}>
   <div class="page">
-    <h1>{title}</h1>
+    <h1>{section.label}</h1>
+    <p>{section.about}</p>
     <nav class="cats" aria-label="Categories">
       <a href={link('blog/')} aria-current={!category ? 'page' : undefined}>All</a>
-      {cats.map((c) => <a href={link(`blog/category/${c}/`)} aria-current={c === category ? 'page' : undefined}>{CATEGORIES[c]}</a>)}
+      {cats.map((c) => <a href={link(`blog/category/${c}/`)} aria-current={c === category ? 'page' : undefined}>{CATEGORIES[c].label}</a>)}
     </nav>
-    <PostList posts={posts} />
+    <EntryList entries={posts} noun={section.noun} />
   </div>
 </Base>

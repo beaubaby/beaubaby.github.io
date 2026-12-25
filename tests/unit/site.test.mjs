@@ -28,13 +28,13 @@ test('3 Home to the email address takes two clicks', () => {
   assert.equal(dom.querySelector('.email').text, 'hello@example.com', 'address is also readable text');
 });
 
-test('4 Donate is in every header and footer and at the end of every post', () => {
+test('4 Donate is in every header and footer and at the end of every post and research note', () => {
   for (const p of fix.pages) {
     assert.equal(links(p.dom, 'header.site a[data-donate]').length, 1, p.url);
     assert.equal(links(p.dom, 'footer a[data-donate]').length, 1, p.url);
     for (const l of links(p.dom, 'a[data-donate]')) assert.equal(l.href, DONATE);
   }
-  for (const id of ['thai-tech', 'travel-one']) assert.equal(links(fix.page(`blog/${id}/`).dom, 'article a[data-donate]').length, 1);
+  for (const path of ['blog/thai-tech/', 'blog/travel-one/', 'blog/book/', 'research/note/']) assert.equal(links(fix.page(path).dom, 'article a[data-donate]').length, 1);
 });
 
 test('6 no page has a form field (task-list ticks are fine)', () => {
@@ -64,14 +64,34 @@ test('7 every internal link and asset resolves, with and without a base path', (
   }
 });
 
-test('9 the menu lists only sections that have content', () => {
-  const menu = (site) => links(site.page('').dom, 'header.site nav a:not([data-donate])').map((l) => l.text);
-  assert.deepEqual(menu(fix), ['About', 'Blog', 'Books', 'Contact']);
+test('9 the menu has Tech, Travel, Food and Books under Blog, and Research on its own', () => {
+  for (const site of [real, fix]) {
+    const dom = site.page('').dom;
+    assert.deepEqual(links(dom, 'header.site nav > ul > li > a').map((l) => l.text), ['About', 'Blog', 'Research', 'Contact']);
+    const sub = links(dom, 'header.site .sub a').map((l) => l.text);
+    // Life is not in either set of content, so it stays out of the menu.
+    assert.deepEqual(sub, ['Tech', 'Travel', 'Food', 'Books']);
+    assert.deepEqual(links(site.page('blog/').dom, '.cats a').map((l) => l.text), ['All', ...sub]);
+  }
   assert.ok(links(fix.page('about/').dom, 'main a').some((l) => l.href === '/base-check/volunteers/'), 'About links to Volunteers');
-  const has = (path) => Boolean(real.page(path));
-  assert.deepEqual(menu(real), ['About', has('blog/') && 'Blog', has('books/') && 'Books', 'Contact'].filter(Boolean));
-  const cats = links(fix.page('blog/').dom, '.cats a').map((l) => l.text);
-  assert.deepEqual(cats, ['All', 'Travel', 'Tech'], 'a category with only a draft is hidden');
+});
+
+test('9 every section page has entries or says that it is empty, never both', () => {
+  for (const site of [real, fix]) {
+    for (const path of ['blog/', 'research/', ...['tech', 'travel', 'food', 'books'].map((c) => `blog/category/${c}/`)]) {
+      const dom = site.page(path).dom;
+      const entries = dom.querySelectorAll('.posts li').length;
+      assert.equal(dom.querySelectorAll('.empty').length, entries ? 0 : 1, path);
+    }
+  }
+  assert.ok(fix.page('blog/category/food/').dom.querySelector('.empty'), 'a category with only a draft counts as empty');
+  assert.match(fix.page('blog/category/books/').dom.querySelector('.posts li').text, /Fixture author/);
+});
+
+test('research notes stay out of the blog', () => {
+  assert.deepEqual(links(fix.page('research/').dom, '.posts a').map((l) => l.href), ['/base-check/research/note/']);
+  for (const path of ['', 'blog/']) assert.ok(!links(fix.page(path).dom, '.posts a').some((l) => l.href.includes('/research/')), path);
+  assert.equal(fix.page('blog/category/research/'), undefined);
 });
 
 test('10 no placeholder text in the real build', () => {
@@ -128,6 +148,8 @@ test('each page has one h1, a title, a description and alt text', () => {
 const good = { title: 'x', description: 'x', date: '2025-01-01', category: 'tech', lang: 'en', draft: 'false' };
 const bad = {
   'unknown category': { category: 'money' },
+  'the old research category': { category: 'research' },
+  'a book without its author': { category: 'books' },
   'missing title': { title: undefined },
   'description over 160 characters': { description: 'x'.repeat(161) },
   'cover without alt text': { cover: './c.jpg' },

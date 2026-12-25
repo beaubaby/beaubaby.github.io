@@ -1,34 +1,42 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import PostList from '../components/PostList.astro';
+import EntryList from '../components/EntryList.astro';
 import profile from '../assets/profile.jpg';
-import { CV, SITE } from '../config';
-import { getPosts, link } from '../lib/content';
+import { CATEGORIES, CV, RESEARCH, SITE } from '../config';
+import { getCategories, getPosts, link } from '../lib/content';
 const posts = (await getPosts()).slice(0, 3);
+const sections = [
+  ...(await getCategories()).map((c) => ({ ...CATEGORIES[c], path: `blog/category/${c}/` })),
+  { ...RESEARCH, path: 'research/' },
+];
 ---
 <Base thai={posts.some((p) => p.data.lang === 'th')}>
-  <section class="hero">
-    <div>
-      <h1>{SITE.owner}</h1>
-      <p>I work in technology and write about what I learn through tech, travel, food and books.</p>
-      <div class="actions">
-        {CV && <a class="btn" href={link(CV)}>View CV</a>}
-        <a class:list={['btn', { plain: CV }]} href={link('contact/')}>Contact</a>
-      </div>
+  <div class="page">
+    <h1>{SITE.owner}</h1>
+    <p>I work in technology and write about what I learn through tech, travel, food and books.</p>
+    <div class="actions">
+      {CV && <a class="btn" href={link(CV)}>View CV</a>}
+      <a class:list={['btn', { plain: CV }]} href={link('contact/')}>Contact</a>
     </div>
-    <Image src={profile} alt={`Portrait of ${SITE.owner}`} widths={[390, 610]} sizes="(min-width: 800px) 46vw, 100vw" loading="eager" fetchpriority="high" />
-  </section>
-  {posts.length > 0 && (
-    <section class="wrap">
-      <h2>Latest posts</h2>
-      <PostList posts={posts} heading="h3" />
-      <p><a href={link('blog/')}>All posts</a></p>
+    <Image class="portrait" src={profile} alt={`Portrait of ${SITE.owner}`} widths={[320, 610]} sizes="320px" loading="eager" fetchpriority="high" />
+    {posts.length > 0 && (
+      <section>
+        <h2>Latest posts</h2>
+        <EntryList entries={posts} heading="h3" />
+        <p><a href={link('blog/')}>All posts</a></p>
+      </section>
+    )}
+    <section>
+      <h2>What you’ll find here</h2>
+      <ul class="topics">
+        {sections.map((s) => <li><a href={link(s.path)}>{s.label}</a> <span>{s.about}</span></li>)}
+      </ul>
     </section>
-  )}
-  <section class="wrap">
-    <h2>Why this page exists</h2>
-    <p style="max-width: 62ch; margin-top: 16px">I built this page because I love learning, and I love sharing that learning with others even more. Every story, every trip, every skill, and every book teaches me something, and I hope it can inspire someone else too.</p>
-    <p style="margin-top: 16px"><a href={link('about/')}>More about me</a></p>
-  </section>
+    <section>
+      <h2>Why this page exists</h2>
+      <p>I built this page because I love learning, and I love sharing that learning with others even more. Every story, every trip, every skill, and every book teaches me something, and I hope it can inspire someone else too.</p>
+      <p><a href={link('about/')}>More about me</a></p>
+    </section>
+  </div>
 </Base>

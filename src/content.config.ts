@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -14,20 +14,34 @@ const base = {
   draft: z.boolean(),
 };
 
+// Fields that a blog post and a research note share. zod's `refine` has to come last, so it is applied to each.
+const article = (image: SchemaContext['image']) => ({
+  ...base,
+  cover: image().optional(),
+  coverAlt: z.string().min(1).optional(),
+  originalUrl: z.url({ protocol: /^https$/ }).optional(),
+});
+const coverHasAlt = (p: { cover?: unknown; coverAlt?: string }) => !p.cover || Boolean(p.coverAlt);
+const coverError = { message: 'cover needs coverAlt', path: ['coverAlt'] };
+
 const blog = defineCollection({
   loader: load('blog'),
   schema: ({ image }) => z
     .strictObject({
-      ...base,
-      category: z.enum(['life', 'travel', 'food', 'tech', 'research']),
-      cover: image().optional(),
-      coverAlt: z.string().min(1).optional(),
-      originalUrl: z.url({ protocol: /^https$/ }).optional(),
+      ...article(image),
+      category: z.enum(['tech', 'travel', 'food', 'books', 'life']),
+      // Who wrote the book. Only for the books category, which requires it.
+      author: z.string().min(1).optional(),
     })
-    .refine((p) => !p.cover || p.coverAlt, { message: 'cover needs coverAlt', path: ['coverAlt'] }),
+    .refine(coverHasAlt, coverError)
+    .refine((p) => (p.category === 'books') === Boolean(p.author), { message: 'books needs author, other categories do not take it', path: ['author'] }),
 });
 
-const books = defineCollection({ loader: load('books'), schema: z.strictObject({ ...base, author: z.string().min(1) }) });
+const research = defineCollection({
+  loader: load('research'),
+  schema: ({ image }) => z.strictObject(article(image)).refine(coverHasAlt, coverError),
+});
+
 const events = defineCollection({ loader: load('events'), schema: z.strictObject(base) });
 
-export const collections = { blog, books, events };
+export const collections = { blog, research, events };

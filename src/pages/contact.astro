@@ -9,6 +9,6 @@ import { SITE, SOCIALS } from '../config';
     {SITE.email && <p class="email">{SITE.email}</p>}
     {SITE.email && <p><a class="btn" href={`mailto:${SITE.email}`}>Send an email</a></p>}
     <h2>Social</h2>
-    <ul>{SOCIALS.map((s) => <li><a href={s.url} rel="me">{s.name}</a></li>)}</ul>
+    <ul class="row">{SOCIALS.map((s) => <li><a href={s.url} rel="me">{s.name}</a></li>)}</ul>
   </article>
 </Base>

@@ -1,6 +1,5 @@
 ---
-title: Fixture book
-author: Fixture author
+title: Fixture research note
 description: Test only
 date: 2025-01-01
 lang: en

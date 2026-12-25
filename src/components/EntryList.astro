@@ -1,0 +1,23 @@
+---
+// Blog posts or research notes, newest first, or a short note when there are none yet.
+import { CATEGORIES } from '../config';
+import { formatDate, link } from '../lib/content';
+const { entries, heading = 'h2', noun = 'post' } = Astro.props;
+const H = heading;
+---
+{entries.length === 0 && <p class="empty">Nothing here yet. My first {noun} will show up on this page.</p>}
+{entries.length > 0 && (
+  <ul class="posts">
+    {entries.map((p) => (
+      <li>
+        <H lang={p.data.lang}><a href={link(`${p.collection}/${p.id}/`)}>{p.data.title}</a></H>
+        <p class="meta">
+          {p.data.category && <a href={link(`blog/category/${p.data.category}/`)}>{CATEGORIES[p.data.category].label}</a>}
+          <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date)}</time>
+          {p.data.author && <span lang={p.data.lang}>{p.data.author}</span>}
+        </p>
+        <p lang={p.data.lang}>{p.data.description}</p>
+      </li>
+    ))}
+  </ul>
+)}

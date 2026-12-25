@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import Article from '../../components/Article.astro';
+import EntryList from '../../components/EntryList.astro';
+import { RESEARCH } from '../../config';
+import { getResearch } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return [
+    { params: { slug: undefined }, props: { note: undefined } },
+    ...(await getResearch()).map((note) => ({ params: { slug: note.id }, props: { note } })),
+  ];
+}
+const { note } = Astro.props;
+const notes = await getResearch();
+---
+{note ? <Article entry={note} /> : (
+  <Base title={RESEARCH.label} description={RESEARCH.about} thai={notes.some((n) => n.data.lang === 'th')}>
+    <div class="page">
+      <h1>{RESEARCH.label}</h1>
+      <p>{RESEARCH.about}</p>
+      <EntryList entries={notes} noun={RESEARCH.noun} />
+    </div>
+  </Base>
+)}
