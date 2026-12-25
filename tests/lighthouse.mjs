@@ -3,7 +3,7 @@ import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 
-const server = spawn('npx', ['astro', 'preview', '--port', '4323'], { env: { ...process.env, PS_FIXTURE: '1' }, detached: true, stdio: 'ignore' });
+const server = spawn('npx', ['astro', 'preview', '--ignore-lock', '--port', '4323'], { env: { ...process.env, PS_FIXTURE: '1' }, detached: true, stdio: 'ignore' });
 const origin = 'http://localhost:4323/base-check/';
 let failed = false;
 try {
