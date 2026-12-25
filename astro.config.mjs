@@ -14,6 +14,8 @@ export default defineConfig({
   trailingSlash: 'always',
   publicDir: fixture ? './tests/fixtures/public' : './public',
   outDir: fixture ? './dist-fixture' : './dist',
+  // The CSS is small, so sending it inside the page saves phones a round trip before the first paint.
+  build: { inlineStylesheets: 'always' },
   integrations: [sitemap()],
   markdown: {
     processor: unified({ rehypePlugins: [[rehypePost, { base }]] }),

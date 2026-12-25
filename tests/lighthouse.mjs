@@ -20,7 +20,11 @@ try {
         ['lighthouse', origin + path, '--output=json', '--quiet', '--only-categories=performance,accessibility', '--chrome-flags=--headless=new --no-sandbox'],
         { env: { ...process.env, CHROME_PATH: chromium.executablePath() }, maxBuffer: 64e6 },
       );
-      runs.push(JSON.parse(stdout).categories);
+      const report = JSON.parse(stdout);
+      runs.push(report.categories);
+      const a = report.audits;
+      console.log(`  FCP ${a['first-contentful-paint'].displayValue}, LCP ${a['largest-contentful-paint'].displayValue}, TBT ${a['total-blocking-time'].displayValue}, CLS ${a['cumulative-layout-shift'].displayValue}`);
+      if (i === 0) for (const x of Object.values(a)) if (x.score !== null && x.score < 0.9 && !/paint|speed|interactive/.test(x.id)) console.log(`  improve: ${x.id} ${x.displayValue ?? ''}`);
     }
     for (const c of ['performance', 'accessibility']) {
       const score = Math.round(runs.map((r) => r[c].score).sort((a, b) => a - b)[1] * 100);
