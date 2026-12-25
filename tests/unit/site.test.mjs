@@ -69,8 +69,9 @@ test('9 the menu has Tech, Travel, Food and Books under Blog, and Research on it
     const dom = site.page('').dom;
     assert.deepEqual(links(dom, 'header.site nav > ul > li > a').map((l) => l.text), ['About', 'Blog', 'Research', 'Contact']);
     const sub = links(dom, 'header.site .sub a').map((l) => l.text);
-    // Life is not in either set of content, so it stays out of the menu.
-    assert.deepEqual(sub, ['Tech', 'Travel', 'Food', 'Books']);
+    // Life joins the menu with its first post. The fixtures have one.
+    const life = site === fix || site.page('blog/category/life/') ? ['Life'] : [];
+    assert.deepEqual(sub, ['Tech', 'Travel', 'Food', 'Books', ...life]);
     assert.deepEqual(links(site.page('blog/').dom, '.cats a').map((l) => l.text), ['All', ...sub]);
   }
   assert.ok(links(fix.page('about/').dom, 'main a').some((l) => l.href === '/base-check/volunteers/'), 'About links to Volunteers');
@@ -128,7 +129,7 @@ test('Markdown an author would normally write still builds a correct page', () =
 });
 
 test('15 a draft leaves no trace in the build', () => {
-  for (const f of fix.files.filter((f) => /\.(html|xml|js|json)$/.test(f))) assert.doesNotMatch(readFileSync(f, 'utf8'), /HIDDEN-DRAFT|blog\/hidden/, f);
+  for (const f of fix.files.filter((f) => /\.(html|xml|js|json)$/.test(f))) assert.doesNotMatch(readFileSync(f, 'utf8'), /HIDDEN-DRAFT|(blog|research)\/hidden/, f);
 });
 
 test('posts are newest first and Home shows at most three', () => {
@@ -150,6 +151,7 @@ const bad = {
   'unknown category': { category: 'money' },
   'the old research category': { category: 'research' },
   'a book without its author': { category: 'books' },
+  'a book author on another category': { author: 'x' },
   'missing title': { title: undefined },
   'description over 160 characters': { description: 'x'.repeat(161) },
   'cover without alt text': { cover: './c.jpg' },

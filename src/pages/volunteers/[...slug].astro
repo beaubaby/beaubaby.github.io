@@ -8,7 +8,7 @@ export async function getStaticPaths() {
 }
 const events = await Promise.all((await getEvents()).map(async (e) => ({ ...e, Content: (await render(e)).Content })));
 ---
-<Base title="Volunteers and events" description="Community events I have joined.">
+<Base title="Volunteers and events" description="Community events I have joined." thai={events.some((e) => e.data.lang === 'th')}>
   <div class="page">
     <h1>Volunteers and events</h1>
     {events.map(({ data, Content }) => (
