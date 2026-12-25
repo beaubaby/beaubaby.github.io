@@ -1,0 +1,5 @@
+---
+import { SITE } from '../config';
+const { label = 'Donate', class: cls = 'btn' } = Astro.props;
+---
+{SITE.donateUrl && <a class={cls} href={SITE.donateUrl} data-donate>{label}</a>}

@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getBooks, link } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const books = await getBooks();
+  if (!books.length) return [];
+  return [
+    { params: { slug: undefined }, props: { book: undefined } },
+    ...books.map((book) => ({ params: { slug: book.id }, props: { book } })),
+  ];
+}
+const { book } = Astro.props;
+const books = await getBooks();
+const Content = book && (await render(book)).Content;
+---
+{!book && (
+  <Base title="Books" description="Notes on the books I read.">
+    <div class="page">
+      <h1>Books</h1>
+      <ul class="posts">
+        {books.map((b) => (
+          <li lang={b.data.lang}>
+            <h2><a href={link(`books/${b.id}/`)}>{b.data.title}</a></h2>
+            <p class="meta">{b.data.author}</p>
+            <p>{b.data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Base>
+)}
+{book && Content && (
+  <Base title={book.data.title} description={book.data.description} type="article">
+    <article class="page" lang={book.data.lang}>
+      <h1>{book.data.title}</h1>
+      <p class="meta">{book.data.author}</p>
+      <div class="prose"><Content /></div>
+    </article>
+  </Base>
+)}

@@ -1,0 +1,50 @@
+---
+import '@fontsource-variable/anuphan';
+import '../styles/global.css';
+import { SITE, SOCIALS } from '../config';
+import { getBooks, getPosts, link } from '../lib/content';
+import Donate from '../components/Donate.astro';
+
+const { title, description = SITE.description, type = 'website', noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.owner}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const nav = [
+  { label: 'About', path: 'about/' },
+  (await getPosts()).length && { label: 'Blog', path: 'blog/' },
+  (await getBooks()).length && { label: 'Books', path: 'books/' },
+  { label: 'Contact', path: 'contact/' },
+].filter((n) => !!n);
+const current = (path: string) => (Astro.url.pathname.startsWith(link(path)) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" type="image/svg+xml" href={link('favicon.svg')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <a class="logo" href={link()}>{SITE.name}</a>
+      <nav aria-label="Main">
+        {nav.map((n) => <a href={link(n.path)} aria-current={current(n.path)}>{n.label}</a>)}
+        <Donate class="donate" />
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <p>{SITE.owner}</p>
+      <ul>{SOCIALS.map((s) => <li><a href={s.url} rel="me">{s.name}</a></li>)}</ul>
+      <Donate class="donate" />
+    </footer>
+  </body>
+</html>

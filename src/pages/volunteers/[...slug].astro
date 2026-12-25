@@ -1,0 +1,22 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getEvents } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getEvents()).length ? [{ params: { slug: undefined } }] : [];
+}
+const events = await Promise.all((await getEvents()).map(async (e) => ({ ...e, Content: (await render(e)).Content })));
+---
+<Base title="Volunteers and events" description="Community events I have joined.">
+  <div class="page">
+    <h1>Volunteers and events</h1>
+    {events.map(({ data, Content }) => (
+      <section lang={data.lang}>
+        <h2>{data.title}</h2>
+        <p class="meta"><time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time></p>
+        <div class="prose"><Content /></div>
+      </section>
+    ))}
+  </div>
+</Base>

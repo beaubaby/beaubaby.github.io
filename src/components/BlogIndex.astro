@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from './PostList.astro';
+import { CATEGORIES } from '../config';
+import { getPosts, getUsedCategories, link } from '../lib/content';
+const { category } = Astro.props;
+const all = await getPosts();
+const posts = category ? all.filter((p) => p.data.category === category) : all;
+const cats = await getUsedCategories();
+const title = category ? `Blog: ${CATEGORIES[category]}` : 'Blog';
+---
+<Base title={title} description={category ? `Posts about ${CATEGORIES[category].toLowerCase()}.` : 'Life lessons from tech, travel, food and research.'}>
+  <div class="page">
+    <h1>{title}</h1>
+    <nav class="cats" aria-label="Categories">
+      <a href={link('blog/')} aria-current={!category ? 'page' : undefined}>All</a>
+      {cats.map((c) => <a href={link(`blog/category/${c}/`)} aria-current={c === category ? 'page' : undefined}>{CATEGORIES[c]}</a>)}
+    </nav>
+    <PostList posts={posts} />
+  </div>
+</Base>

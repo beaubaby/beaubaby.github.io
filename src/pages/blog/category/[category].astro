@@ -1,0 +1,10 @@
+---
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { getUsedCategories } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getUsedCategories()).map((category) => ({ params: { category } }));
+}
+const { category } = Astro.params;
+---
+<BlogIndex category={category} />

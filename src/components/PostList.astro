@@ -1,0 +1,15 @@
+---
+import { CATEGORIES } from '../config';
+import { formatDate, link } from '../lib/content';
+const { posts, heading = 'h2' } = Astro.props;
+const H = heading;
+---
+<ul class="posts">
+  {posts.map((p) => (
+    <li>
+      <p class="meta"><a href={link(`blog/category/${p.data.category}/`)}>{CATEGORIES[p.data.category]}</a> <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date)}</time></p>
+      <H lang={p.data.lang}><a href={link(`blog/${p.id}/`)}>{p.data.title}</a></H>
+      <p lang={p.data.lang}>{p.data.description}</p>
+    </li>
+  ))}
+</ul>

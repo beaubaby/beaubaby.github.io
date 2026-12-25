@@ -1,0 +1,150 @@
+// Numbers in the test names are the acceptance criteria in spec.md section 9.
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { promisify } from 'node:util';
+import { parse } from 'node-html-parser';
+import { BASE, SITE_ORIGIN } from '../../site.config.mjs';
+import { links, loadSite } from '../site.mjs';
+
+const real = loadSite('dist', BASE);
+const fix = loadSite('dist-fixture', '/base-check');
+const DONATE = 'https://example.com/donate';
+
+test('2 View CV on Home points to a PDF that is in the build', () => {
+  const cv = links(fix.page('').dom).find((l) => l.text === 'View CV');
+  assert.ok(cv && fix.resolves(cv.href), 'View CV resolves');
+  assert.match(cv.href, /\.pdf$/);
+});
+
+test('3 Home to the email address takes two clicks', () => {
+  const contact = links(fix.page('').dom, 'main a').find((l) => l.text === 'Contact');
+  assert.equal(contact.href, '/base-check/contact/');
+  const dom = fix.page('contact/').dom;
+  assert.ok(links(dom).some((l) => l.href === 'mailto:hello@example.com'));
+  assert.equal(dom.querySelector('.email').text, 'hello@example.com', 'address is also readable text');
+});
+
+test('4 Donate is in every header and footer and at the end of every post', () => {
+  for (const p of fix.pages) {
+    assert.equal(links(p.dom, 'header.site a[data-donate]').length, 1, p.url);
+    assert.equal(links(p.dom, 'footer a[data-donate]').length, 1, p.url);
+    for (const l of links(p.dom, 'a[data-donate]')) assert.equal(l.href, DONATE);
+  }
+  for (const id of ['thai-tech', 'travel-one']) assert.equal(links(fix.page(`blog/${id}/`).dom, 'article a[data-donate]').length, 1);
+});
+
+test('6 no page has a form field (task-list ticks are fine)', () => {
+  for (const p of [...real.pages, ...fix.pages]) assert.equal(p.dom.querySelectorAll('input:not([type=checkbox]), form, iframe, textarea').length, 0, p.url);
+});
+
+test('7 every internal link and asset resolves, with and without a base path', () => {
+  for (const site of [real, fix]) {
+    let n = 0;
+    for (const p of site.pages) {
+      const ids = new Set(p.dom.querySelectorAll('[id]').map((e) => e.id));
+      const refs = [
+        ...p.dom.querySelectorAll('a[href], link[href]').map((e) => e.getAttribute('href')),
+        ...p.dom.querySelectorAll('[src]').map((e) => e.getAttribute('src')),
+        ...p.dom.querySelectorAll('[srcset]').flatMap((e) => e.getAttribute('srcset').split(',').map((s) => s.trim().split(' ')[0])),
+      ];
+      for (const r of refs) {
+        if (r.startsWith('#')) { assert.ok(ids.has(decodeURIComponent(r.slice(1))), `${p.url} -> ${r}`); continue; }
+        const u = new URL(r, SITE_ORIGIN + p.url);
+        if (u.origin !== SITE_ORIGIN) continue;
+        if (p.url.endsWith('/404.html') && r.startsWith('https:')) continue;
+        n++;
+        assert.ok(site.resolves(u.pathname), `${p.url} -> ${r}`);
+      }
+    }
+    assert.ok(n > 20, 'links were checked');
+  }
+});
+
+test('9 the menu lists only sections that have content', () => {
+  const menu = (site) => links(site.page('').dom, 'header.site nav a:not([data-donate])').map((l) => l.text);
+  assert.deepEqual(menu(fix), ['About', 'Blog', 'Books', 'Contact']);
+  assert.ok(links(fix.page('about/').dom, 'main a').some((l) => l.href === '/base-check/volunteers/'), 'About links to Volunteers');
+  const has = (path) => Boolean(real.page(path));
+  assert.deepEqual(menu(real), ['About', has('blog/') && 'Blog', has('books/') && 'Books', 'Contact'].filter(Boolean));
+  const cats = links(fix.page('blog/').dom, '.cats a').map((l) => l.text);
+  assert.deepEqual(cats, ['All', 'Travel', 'Tech'], 'a category with only a draft is hidden');
+});
+
+test('10 no placeholder text in the real build', () => {
+  for (const p of real.pages) {
+    // Words such as "todo" or "temp" are normal inside an article, so post text is only checked for the old filler.
+    assert.doesNotMatch(p.html, /lorem ipsum|Discover a world of possibilities/i, p.url);
+    const copy = parse(p.html);
+    for (const e of copy.querySelectorAll('.prose')) e.remove();
+    assert.doesNotMatch(copy.text, /\bTODO\b|\bTemp\b/, p.url);
+  }
+});
+
+test('11 a moved post links to its original and keeps its code and language', () => {
+  const dom = fix.page('blog/thai-tech/').dom;
+  assert.equal(dom.querySelector('a[data-original]').getAttribute('href'), 'https://example.com/original');
+  assert.equal(dom.querySelector('article').getAttribute('lang'), 'th');
+  assert.equal(dom.querySelectorAll('.prose pre').length, 1);
+  assert.equal(dom.querySelectorAll('.prose img').length, 2);
+});
+
+test('11 the Medium article is complete in the real build', () => {
+  const dom = real.page('blog/google-cloud-deployment-manager/').dom;
+  assert.equal(dom.querySelectorAll('.prose img').length, 2);
+  assert.equal(dom.querySelectorAll('.prose pre').length, 4);
+  assert.match(dom.querySelector('a[data-original]').getAttribute('href'), /medium\.com/);
+});
+
+test('Markdown an author would normally write still builds a correct page', () => {
+  const dom = fix.page('blog/thai-tech/').dom;
+  assert.ok(dom.querySelector('.prose h2'), '# becomes h2');
+  assert.ok(links(dom, '.prose a').some((l) => l.href === '/base-check/about/'), 'a typed link gets the base');
+  assert.ok(dom.querySelector('.prose input[type=checkbox]'));
+  assert.ok(dom.querySelector('article > img[srcset]'), 'cover is resized');
+});
+
+test('15 a draft leaves no trace in the build', () => {
+  for (const f of fix.files.filter((f) => /\.(html|xml|js|json)$/.test(f))) assert.doesNotMatch(readFileSync(f, 'utf8'), /HIDDEN-DRAFT|blog\/hidden/, f);
+});
+
+test('posts are newest first and Home shows at most three', () => {
+  const dates = fix.page('blog/').dom.querySelectorAll('time').map((t) => t.getAttribute('datetime'));
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.ok(fix.page('').dom.querySelectorAll('.posts li').length <= 3);
+});
+
+test('each page has one h1, a title, a description and alt text', () => {
+  for (const p of [...real.pages, ...fix.pages]) {
+    assert.equal(p.dom.querySelectorAll('h1').length, 1, p.url);
+    assert.ok(p.dom.querySelector('title').text && p.dom.querySelector('meta[name=description]').getAttribute('content'), p.url);
+    for (const i of p.dom.querySelectorAll('img')) assert.ok(i.getAttribute('alt'), `${p.url} img alt`);
+  }
+});
+
+const good = { title: 'x', description: 'x', date: '2025-01-01', category: 'tech', lang: 'en', draft: 'false' };
+const bad = {
+  'unknown category': { category: 'money' },
+  'missing title': { title: undefined },
+  'description over 160 characters': { description: 'x'.repeat(161) },
+  'cover without alt text': { cover: './c.jpg' },
+  'misspelled field': { drafts: 'true' },
+};
+for (const [name, change] of Object.entries(bad)) {
+  test(`the build fails on a post with: ${name}`, async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ps-'));
+    try {
+      mkdirSync(join(dir, 'content/blog'), { recursive: true });
+      const fields = Object.entries({ ...good, ...change }).filter(([, v]) => v !== undefined);
+      copyFileSync('src/assets/profile.jpg', join(dir, 'content/blog/c.jpg'));
+      writeFileSync(join(dir, 'content/blog/a.md'), `---\n${fields.map(([k, v]) => `${k}: ${v}`).join('\n')}\n---\nx\n`);
+      const run = promisify(execFile)('npx', ['astro', 'build', '--outDir', join(dir, 'out')], { env: { ...process.env, PS_CONTENT: join(dir, 'content') } });
+      await assert.rejects(run, (e) => /InvalidContentEntryDataError|data does not match/i.test(`${e.stdout}${e.stderr}`));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}

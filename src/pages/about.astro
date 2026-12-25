@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { AWARDS, CV, SITE, SUCCESS_STORIES } from '../config';
+import { getEvents, link } from '../lib/content';
+const events = await getEvents();
+---
+<Base title="About" description={`Who ${SITE.owner} is, their work experience and projects.`}>
+  <article class="page">
+    <h1>About me</h1>
+    <h2>Who am I?</h2>
+    <p>I’m <strong>{SITE.owner}</strong>, a curious, adaptive learner who has spent years growing through technology, travel, food, and books. This page is a collection of everything that shapes me: my work, my passions, and the experiences that continue to teach me every day.</p>
+    <p>I’ve always believed that life is a continuous learning journey. Whether I’m researching a new tech topic, exploring a new place, trying an interesting dish, or diving into a book, I enjoy understanding the world from different angles and sharing what I discover with others.</p>
+    <h2>Work experience</h2>
+    <p>Professionally, I have experience working in the technology field, contributing to projects that involve digital solutions, research, and systems understanding. My experience blends problem-solving, communication, teamwork, and a strong desire to keep improving my skills.</p>
+    {CV && <p><a class="btn" href={link(CV)}>View CV</a></p>}
+    <h2>Projects and portfolio</h2>
+    <p>I enjoy working on projects that involve learning, creativity, and real-world impact. Some of my personal and professional projects include:</p>
+    <ul>
+      <li>Work related projects</li>
+      <li>Technology learning and research projects</li>
+      <li>Sharing insights through blog posts</li>
+      <li>Creative notes on books, travel, and food</li>
+      <li>Continuous learning projects that help me grow my technical and personal skills</li>
+    </ul>
+    {SUCCESS_STORIES && <p><a href={link(SUCCESS_STORIES)}>Success Stories and Experiences (PDF)</a></p>}
+    {AWARDS.length > 0 && <h2>Awards and certificates</h2>}
+    {AWARDS.length > 0 && <ul>{AWARDS.map((a) => <li>{a.title}, {a.year}</li>)}</ul>}
+    {events.length > 0 && <h2>Volunteering</h2>}
+    {events.length > 0 && <p><a href={link('volunteers/')}>Volunteers and events</a></p>}
+    <h2>Let’s connect</h2>
+    <p><a class="btn plain" href={link('contact/')}>Contact</a></p>
+  </article>
+</Base>

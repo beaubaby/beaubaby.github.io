@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, SOCIALS } from '../config';
+---
+<Base title="Contact" description={`How to reach ${SITE.owner}.`}>
+  <article class="page">
+    <h1>Contact</h1>
+    <p>If you’d like to connect, collaborate, or simply share ideas, I’d be glad to hear from you.</p>
+    {SITE.email && <p class="email">{SITE.email}</p>}
+    {SITE.email && <p><a class="btn" href={`mailto:${SITE.email}`}>Send an email</a></p>}
+    <h2>Social</h2>
+    <ul>{SOCIALS.map((s) => <li><a href={s.url} rel="me">{s.name}</a></li>)}</ul>
+  </article>
+</Base>
